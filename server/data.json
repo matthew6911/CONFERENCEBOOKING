@@ -1,0 +1,189 @@
+{
+  "users": [
+    {
+      "id": 2,
+      "email": "matvey329@mail.ru",
+      "passwordHash": "$2a$10$EhsvAtqCuzYzBneanRmxDeMfXfkLYaSywxdM9t9eabkqlfkZv.vNS",
+      "fullName": "Кузьмин Матвей Алексеевич",
+      "role": "ADMIN",
+      "createdAt": "2026-03-16T19:39:35.741Z"
+    },
+    {
+      "id": 3,
+      "email": "matvejk249@gmail.com",
+      "passwordHash": "$2a$10$lI9pJCWqwFlz38fGtdceKu7ehbdWT6RalF/lLDHZw7s8bR/Ltf8fC",
+      "fullName": "Кузьмин Матвей Алексеевич",
+      "role": "ADMIN",
+      "createdAt": "2026-03-16T19:41:17.762Z"
+    },
+    {
+      "id": 4,
+      "email": "caqwca12@mail.ru",
+      "passwordHash": "$2a$10$xNwc/el2KmF7Kq3pK45VDOh2IKbhhQgtsUsvPZDNCGwxzIXJ7s9Ze",
+      "fullName": "ычфсы",
+      "role": "ADMIN",
+      "createdAt": "2026-03-16T22:30:04.912Z"
+    }
+  ],
+  "rooms": [
+    {
+      "id": 1,
+      "name": "LOFT \"Авиатор\"",
+      "location": "Москва, м. Сухаревская",
+      "capacity": 60,
+      "description": "LOFT «Авиатор» — многофункциональное пространство формата лофт. Подходит для презентаций, стратегических сессий и неформальных встреч до 60 гостей. В зале предусмотрена зона для докладчика и комфортная рассадка участников.",
+      "pricePerHour": 12000,
+      "tags": [],
+      "imageUrls": [
+        "https://images.unsplash.com/photo-1504384308090-c894fdcc538d?w=1600&q=80"
+      ],
+      "createdAt": "2026-03-15T22:40:56.018Z"
+    },
+    {
+      "id": 2,
+      "name": "Конференц-зал Skyline",
+      "location": "Москва-Сити, башня Империя",
+      "capacity": 120,
+      "description": "Конференц-зал Skyline — классический конференц-зал с рядной рассадкой, столом спикеров и проекционным оборудованием. Оптимален для конференций, лекций и презентаций до 120 человек.",
+      "pricePerHour": 28000,
+      "tags": [],
+      "imageUrls": [
+        "https://images.unsplash.com/photo-1520607162513-77705c0f0d4a?w=1600&q=80"
+      ],
+      "createdAt": "2026-03-15T22:40:56.020Z"
+    },
+    {
+      "id": 3,
+      "name": "Бизнес-зал \"Невский\"",
+      "location": "Санкт-Петербург, Невский проспект",
+      "capacity": 40,
+      "description": "Бизнес-зал «Невский» — камерный зал для деловых встреч и обучающих мероприятий до 40 участников. Формат подходит для совещаний, тренингов и работы небольших команд.",
+      "pricePerHour": 9000,
+      "tags": [],
+      "imageUrls": [
+        "https://images.unsplash.com/photo-1522202176988-66273c2fd55f?w=1600&q=80"
+      ],
+      "createdAt": "2026-03-15T22:40:56.021Z"
+    },
+    {
+      "id": 4,
+      "name": "Workshop Hub",
+      "location": "Москва, творческий кластер",
+      "capacity": 30,
+      "description": "Workshop Hub — универсальное пространство для воркшопов и тренингов до 30 человек. В зале можно организовать как рядную, так и групповую рассадку для работы в командах.",
+      "pricePerHour": 6500,
+      "tags": [],
+      "imageUrls": [
+        "https://images.unsplash.com/photo-1521737604893-d14cc237f11d?w=1600&q=80"
+      ],
+      "createdAt": "2026-03-15T22:40:56.021Z"
+    },
+    {
+      "id": 5,
+      "name": "Event Hall Atrium",
+      "location": "Бизнес-центр Atrium, Москва",
+      "capacity": 200,
+      "description": "Event Hall Atrium — просторный зал для крупных мероприятий до 200 гостей. Подходит для конференций, презентаций и корпоративных событий с центральной сценой и большой аудиторией.",
+      "pricePerHour": 55000,
+      "tags": [],
+      "imageUrls": [
+        "https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=1600&q=80"
+      ],
+      "createdAt": "2026-03-15T22:40:56.021Z"
+    },
+    {
+      "id": 6,
+      "name": "Studio Stage",
+      "location": "Креативный квартал, Москва",
+      "capacity": 80,
+      "description": "Studio Stage — зал формата студии для презентаций и творческих мероприятий до 80 человек. Подойдёт для запусков продуктов, внутренних мероприятий и камерных показов.",
+      "pricePerHour": 18000,
+      "tags": [],
+      "imageUrls": [
+        "https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?w=1600&q=80"
+      ],
+      "createdAt": "2026-03-15T22:40:56.022Z"
+    },
+    {
+      "id": 7,
+      "name": "Press Center",
+      "location": "Конгресс-центр, Москва",
+      "capacity": 90,
+      "description": "Press Center — зал для пресс-конференций, публичных заявлений и брифингов до 90 человек. Есть зона для спикеров и площадка для размещения гостей и представителей СМИ.",
+      "pricePerHour": 22000,
+      "tags": [],
+      "imageUrls": [
+        "https://images.unsplash.com/photo-1522199710521-72d69614c702?w=1600&q=80"
+      ],
+      "createdAt": "2026-03-15T22:40:56.022Z"
+    },
+    {
+      "id": 8,
+      "name": "Boardroom Prime",
+      "location": "Бизнес-центр класса A, Москва-Сити",
+      "capacity": 20,
+      "description": "Boardroom Prime — переговорная для встреч топ-менеджмента и ключевых партнёрских переговоров. Рассчитана до 20 участников, удобна для длительных деловых сессий и подписания соглашений.",
+      "pricePerHour": 15000,
+      "tags": [],
+      "imageUrls": [
+        "https://images.unsplash.com/photo-1520607162513-77705c0f0d4a?w=1600&q=80"
+      ],
+      "createdAt": "2026-03-15T22:40:56.023Z"
+    }
+  ],
+  "transport": [
+    {
+      "id": 1,
+      "name": "Mercedes Sprinter",
+      "type": "Микроавтобус бизнес-класса",
+      "seats": 18,
+      "description": "Микроавтобус для VIP-трансфера.",
+      "pricePerHour": 3500,
+      "imageUrls": [],
+      "createdAt": "2026-03-15T22:40:56.023Z"
+    },
+    {
+      "id": 2,
+      "name": "Business Sedan Fleet",
+      "type": "Парк седанов E-class",
+      "seats": 3,
+      "description": "Седаны с водителями.",
+      "pricePerHour": 2500,
+      "imageUrls": [],
+      "createdAt": "2026-03-15T22:40:56.024Z"
+    },
+    {
+      "id": 3,
+      "name": "Shuttle Bus",
+      "type": "Автобус для участников",
+      "seats": 45,
+      "description": "Подвоз гостей от метро.",
+      "pricePerHour": 4500,
+      "imageUrls": [],
+      "createdAt": "2026-03-15T22:40:56.024Z"
+    },
+    {
+      "id": 4,
+      "name": "Cargo Truck",
+      "type": "Грузовой фургон",
+      "seats": 2,
+      "description": "Перевозка оборудования.",
+      "pricePerHour": 3000,
+      "imageUrls": [],
+      "createdAt": "2026-03-15T22:40:56.025Z"
+    }
+  ],
+  "bookings": [
+    {
+      "id": 1,
+      "userId": 3,
+      "roomId": 3,
+      "title": "в",
+      "startTime": "2026-03-26T23:02:00.000Z",
+      "endTime": "2026-03-28T23:02:00.000Z",
+      "attendees": 11,
+      "createdAt": "2026-03-16T23:02:23.777Z"
+    }
+  ],
+  "transportBookings": []
+}

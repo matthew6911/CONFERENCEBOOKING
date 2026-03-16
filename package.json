@@ -1,0 +1,14 @@
+{
+  "name": "bron",
+  "private": true,
+  "scripts": {
+    "start": "npm run install:all && npm run dev",
+    "dev": "concurrently -n server,site \"npm run dev:server\" \"npm run dev:site\"",
+    "dev:server": "cd server && npm run dev",
+    "dev:site": "cd site && npm run dev",
+    "install:all": "npm install && cd server && npm install && cd ../site && npm install && cd .."
+  },
+  "devDependencies": {
+    "concurrently": "^8.2.2"
+  }
+}

@@ -1,0 +1,17 @@
+version: "3.9"
+
+services:
+  backend:
+    build: ./backend
+    container_name: conference_booking_backend
+    restart: unless-stopped
+    environment:
+      JWT_ACCESS_SECRET: superaccesssecret
+      JWT_REFRESH_SECRET: superrefreshsecret
+      FRONTEND_URL: http://localhost:5174
+      PORT: 4000
+      NODE_ENV: production
+    ports:
+      - "4000:4000"
+
+  # Frontend (Vue) запускайте локально: cd frontend-vue && npm run dev
