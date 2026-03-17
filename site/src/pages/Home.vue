@@ -73,6 +73,34 @@
       </div>
     </section>
 
+    <!-- Топ залов -->
+    <section class="section-dark">
+      <div class="content-wrap">
+        <h2 class="section-dark-title">ПОПУЛЯРНЫЕ ЗАЛЫ</h2>
+        <p class="section-dark-intro">
+          Топ залов по количеству бронирований на платформе.
+        </p>
+        <div v-if="topRoomsLoading" class="section-dark-intro">Загрузка...</div>
+        <div v-else-if="topRoomsError" class="section-dark-intro">{{ topRoomsError }}</div>
+        <div v-else-if="!topRooms.length" class="section-dark-intro">Пока нет данных по бронированиям.</div>
+        <div v-else class="top-rooms-grid">
+          <div v-for="room in topRooms" :key="room.id" class="top-room-card">
+            <h3 class="top-room-title">{{ room.name }}</h3>
+            <p class="top-room-meta">{{ room.location }} · до {{ room.capacity }} чел.</p>
+            <p class="top-room-meta">
+              Бронировали {{ room.bookingsCount }} раз(а)
+            </p>
+            <router-link
+              :to="{ path: '/rooms', query: { roomId: room.id } }"
+              class="btn btn-primary-dark top-room-btn"
+            >
+              Смотреть зал
+            </router-link>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <!-- Визуальная галерея -->
     <section class="section-dark">
       <div class="content-wrap">
@@ -131,6 +159,10 @@ const heroLetters = "BRON SPACE AGENCY".split("");
 
 const photoIndex = ref(0);
 const reviewIndex = ref(0);
+
+const topRooms = ref([]);
+const topRoomsLoading = ref(false);
+const topRoomsError = ref("");
 
 const heroPhotos = [
   // LOFT "Авиатор" (id 1)
@@ -219,9 +251,25 @@ function resetReviewTimer() {
   if (reviewTimer) clearInterval(reviewTimer);
   reviewTimer = setInterval(nextReview, 6000);
 }
+
+async function loadTopRooms() {
+  topRoomsLoading.value = true;
+  topRoomsError.value = "";
+  try {
+    const res = await api("/stats/top-rooms");
+    if (!res.ok) throw new Error("Не удалось загрузить топ залов");
+    topRooms.value = await res.json();
+  } catch (e) {
+    topRoomsError.value = e.message || "Ошибка";
+  } finally {
+    topRoomsLoading.value = false;
+  }
+}
+
 onMounted(() => {
   if (galleryPhotos.value.length) photoTimer = setInterval(nextPhoto, 5000);
   reviewTimer = setInterval(nextReview, 6000);
+  loadTopRooms();
 });
 
 onUnmounted(() => {

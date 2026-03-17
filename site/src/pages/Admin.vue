@@ -113,32 +113,68 @@
     <section v-if="tab === 'users'">
       <h2 class="section-title">Пользователи</h2>
       <p v-if="usersLoading" class="loading">Загрузка...</p>
-      <div v-else class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>Email</th>
-              <th>Имя</th>
-              <th>Роль</th>
-              <th>Действия</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr v-for="u in users" :key="u.id">
-              <td>{{ u.email }}</td>
-              <td>{{ u.fullName }}</td>
-              <td>
-                <select :value="u.role" @change="changeRole(u.id, $event.target.value)" :disabled="u.id === currentUserId">
-                  <option value="USER">USER</option>
-                  <option value="ADMIN">ADMIN</option>
-                </select>
-              </td>
-              <td>
-                <button class="btn btn-danger" style="padding:0.25rem 0.5rem; font-size:0.8rem" @click="deleteUser(u.id)" :disabled="u.id === currentUserId">Удалить</button>
-              </td>
-            </tr>
-          </tbody>
-        </table>
+      <div v-else class="admin-users-layout">
+        <div class="table-wrap admin-users-table">
+          <table>
+            <thead>
+              <tr>
+                <th>Email</th>
+                <th>Имя</th>
+                <th>Роль</th>
+                <th>Действия</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr
+                v-for="u in users"
+                :key="u.id"
+                :class="{ 'admin-user-selected': selectedUser && selectedUser.user.id === u.id }"
+                @click="loadUserActivity(u.id)"
+              >
+                <td>{{ u.email }}</td>
+                <td>{{ u.fullName }}</td>
+                <td>
+                  <select :value="u.role" @change="changeRole(u.id, $event.target.value)" :disabled="u.id === currentUserId">
+                    <option value="USER">USER</option>
+                    <option value="ADMIN">ADMIN</option>
+                  </select>
+                </td>
+                <td>
+                  <button class="btn btn-danger" style="padding:0.25rem 0.5rem; font-size:0.8rem" @click.stop="deleteUser(u.id)" :disabled="u.id === currentUserId">Удалить</button>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="admin-user-activity" v-if="selectedUser">
+          <div class="card">
+            <h3 class="section-title">Активность пользователя</h3>
+            <p class="card-meta"><strong>{{ selectedUser.user.fullName || selectedUser.user.email }}</strong></p>
+            <p class="card-meta">Бронирований залов: {{ selectedUser.totalRoom }}</p>
+            <p class="card-meta">Бронирований транспорта: {{ selectedUser.totalTransport }}</p>
+            <p class="card-meta" v-if="selectedUser.lastActivity">
+              Последняя активность: {{ formatDate(selectedUser.lastActivity) }}
+            </p>
+          </div>
+          <div class="card">
+            <h3 class="section-title">Бронирования залов</h3>
+            <div v-if="!selectedUser.roomBookings.length" class="empty-state">Нет бронирований залов.</div>
+            <ul v-else class="admin-activity-list">
+              <li v-for="b in selectedUser.roomBookings" :key="'r'+b.id">
+                <strong>{{ b.room?.name }}</strong> — {{ formatDate(b.startTime) }} → {{ formatDate(b.endTime) }}, участников: {{ b.attendees }}
+              </li>
+            </ul>
+          </div>
+          <div class="card">
+            <h3 class="section-title">Бронирования транспорта</h3>
+            <div v-if="!selectedUser.transportBookings.length" class="empty-state">Нет бронирований транспорта.</div>
+            <ul v-else class="admin-activity-list">
+              <li v-for="b in selectedUser.transportBookings" :key="'t'+b.id">
+                <strong>{{ b.transport?.name }}</strong> — {{ formatDate(b.startTime) }} → {{ formatDate(b.endTime) }}, мест: {{ b.seatsBooked }}
+              </li>
+            </ul>
+          </div>
+        </div>
       </div>
     </section>
   </div>
@@ -165,6 +201,7 @@ const transportForm = ref({ name: "", type: "", seats: 10, description: "", pric
 const users = ref([]);
 const usersLoading = ref(false);
 const currentUserId = ref(getUser()?.id);
+const selectedUser = ref(null);
 
 async function loadRooms() {
   roomsLoading.value = true;
@@ -190,9 +227,40 @@ async function loadUsers() {
   usersLoading.value = true;
   try {
     const res = await api("/admin/users");
-    if (res.ok) users.value = await res.json();
+    if (res.ok) {
+      const data = await res.json();
+      users.value = data.map((u) => ({
+        ...u,
+        summary: null,
+      }));
+    }
   } finally {
     usersLoading.value = false;
+  }
+}
+
+function formatDate(s) {
+  if (!s) return "";
+  const d = new Date(s);
+  return d.toLocaleString("ru-RU");
+}
+
+async function loadUserActivity(userId) {
+  try {
+    const res = await api(`/admin/users/${userId}/activity`);
+    if (!res.ok) throw new Error("Не удалось загрузить активность");
+    const data = await res.json();
+    selectedUser.value = data;
+    users.value = users.value.map((u) =>
+      u.id === userId
+        ? {
+            ...u,
+            summary: { totalRoom: data.totalRoom, totalTransport: data.totalTransport },
+          }
+        : u
+    );
+  } catch (e) {
+    alert(e.message || "Ошибка загрузки активности");
   }
 }
 

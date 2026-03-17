@@ -3,13 +3,14 @@
     <h1 class="page-title">Залы</h1>
     <p v-if="loading" class="loading">Загрузка...</p>
     <p v-else-if="error" class="error">{{ error }}</p>
-    <div class="grid grid-2" v-else>
+    <div v-else class="grid grid-2">
       <div
         v-for="room in rooms"
         :key="room.id"
         class="card card-room"
         @dblclick="openModal(room)"
       >
+        <span v-if="isTopRoom(room.id)" class="top-badge-card">ТОП</span>
         <div class="carousel">
           <button type="button" class="carousel-btn carousel-prev" @click.stop="prevSlide(room.id)" aria-label="Назад">‹</button>
           <img
@@ -36,7 +37,12 @@
         <h3 class="card-title">{{ room.name }}</h3>
         <p class="card-meta">{{ room.location }}</p>
         <p class="card-meta">Вместимость: {{ room.capacity }} чел.</p>
-        <p class="card-meta card-price">{{ room.pricePerHour != null ? room.pricePerHour.toLocaleString('ru-RU') + ' ₽/час' : 'По запросу' }}</p>
+        <p class="card-meta card-price">
+          <span v-if="room.pricePerHour != null">
+            {{ room.pricePerHour.toLocaleString('ru-RU') }} ₽/час
+          </span>
+          <span v-else>По запросу</span>
+        </p>
         <p v-if="room.tags?.length" class="card-tags">
           <span v-for="tag in room.tags" :key="tag" class="tag">{{ tag }}</span>
         </p>
@@ -77,7 +83,10 @@
         <h2 class="section-title">{{ modalRoom.name }}</h2>
         <p class="card-meta">{{ modalRoom.location }} · {{ modalRoom.capacity }} чел.</p>
         <p class="card-meta card-price">
-          {{ modalRoom.pricePerHour != null ? modalRoom.pricePerHour.toLocaleString('ru-RU') + ' ₽/час' : 'По запросу' }}
+          <span v-if="modalRoom.pricePerHour != null">
+            Базовая ставка: {{ modalRoom.pricePerHour.toLocaleString('ru-RU') }} ₽/час
+          </span>
+          <span v-else>По запросу</span>
         </p>
         <p v-if="modalRoom.tags?.length" class="card-tags">
           <span v-for="tag in modalRoom.tags" :key="tag" class="tag">{{ tag }}</span>
@@ -100,8 +109,24 @@
             v-if="modalRoom.pricePerHour != null && modalForm.startTime && modalForm.endTime"
             class="card-meta card-price"
           >
-            Стоимость: {{ formatPrice(calcRoomCost(modalRoom, modalForm.startTime, modalForm.endTime)) }}
+            Стоимость: {{ formatPrice(calcRoomCost(modalRoom, modalForm.startTime, modalForm.endTime, modalForm.withEquipment)) }}
+            <span v-if="modalForm.withEquipment && getEquipmentExtraPerHour(modalRoom) > 0">
+              (включая тех. обеспечение: +{{ getEquipmentExtraPerHour(modalRoom).toLocaleString('ru-RU') }} ₽/час)
+            </span>
           </p>
+          <div class="form-group">
+            <div class="equipment-toggle">
+              <span class="equipment-toggle-label">Нужна техника (свет, звук, проектор)</span>
+              <input type="checkbox" v-model="modalForm.withEquipment" />
+            </div>
+            <p
+              v-if="modalForm.withEquipment && getEquipmentExtraPerHour(modalRoom) > 0"
+              class="card-meta"
+              style="margin-top:0.25rem;"
+            >
+              Надбавка за технику: +{{ getEquipmentExtraPerHour(modalRoom).toLocaleString('ru-RU') }} ₽/час (~30% к базовой ставке)
+            </p>
+          </div>
           <div class="form-group">
             <label>Участников</label>
             <input v-model.number="modalForm.attendees" type="number" min="1" :max="modalRoom.capacity" required />
@@ -116,16 +141,22 @@
 
 <script setup>
 import { ref, computed, onMounted } from "vue";
+import { useRoute } from "vue-router";
 import { api, apiJson } from "../api";
+
+const route = useRoute();
 
 const rooms = ref([]);
 const loading = ref(true);
 const error = ref("");
 const bookingLoading = ref(false);
 
+const topRooms = ref([]);
+const topRoomIds = ref([]);
+
 const modalRoom = ref(null);
 const modalSlideIndex = ref(0);
-const modalForm = ref({ title: "", startTime: "", endTime: "", attendees: 1 });
+const modalForm = ref({ title: "", startTime: "", endTime: "", attendees: 1, withEquipment: true });
 const modalBookingError = ref("");
 
 const slideIndex = ref({});
@@ -146,10 +177,24 @@ function calcHours(startStr, endStr) {
   return Math.max(1, Math.ceil(hours));
 }
 
-function calcRoomCost(room, startStr, endStr) {
+function getEquipmentExtraPerHour(room) {
+  if (!room || room.pricePerHour == null) return 0;
+  if (!room.tags || !room.tags.length) return 0;
+  return Math.round(Number(room.pricePerHour) * 0.3);
+}
+
+function getRoomHourlyRate(room, withEquipment = true) {
+  if (!room || room.pricePerHour == null) return 0;
+  const base = Number(room.pricePerHour || 0);
+  const extra = withEquipment ? getEquipmentExtraPerHour(room) : 0;
+  return base + extra;
+}
+
+function calcRoomCost(room, startStr, endStr, withEquipment = true) {
   if (!room || room.pricePerHour == null) return 0;
   const hours = calcHours(startStr, endStr);
-  return hours * Number(room.pricePerHour || 0);
+  const rate = getRoomHourlyRate(room, withEquipment);
+  return hours * rate;
 }
 
 function formatPrice(amount) {
@@ -201,7 +246,7 @@ function setSlide(roomId, i) {
 function openModal(room) {
   modalRoom.value = room;
   modalSlideIndex.value = 0;
-  modalForm.value = { title: "", startTime: "", endTime: "", attendees: Math.min(10, room.capacity) };
+  modalForm.value = { title: "", startTime: "", endTime: "", attendees: Math.min(10, room.capacity), withEquipment: true };
   modalBookingError.value = "";
 }
 
@@ -238,6 +283,7 @@ async function createBookingFromModal() {
         startTime: String(modalForm.value.startTime),
         endTime: String(modalForm.value.endTime),
         attendees: Number(modalForm.value.attendees),
+        withEquipment: !!modalForm.value.withEquipment,
       }),
     });
     modalRoom.value = null;
@@ -255,11 +301,34 @@ async function loadRooms() {
     const res = await api("/rooms");
     if (!res.ok) throw new Error("Не удалось загрузить залы");
     rooms.value = await res.json();
+    // Подгружаем топ залов
+    const topRes = await api("/stats/top-rooms");
+    if (topRes.ok) {
+      const data = await topRes.json();
+      topRooms.value = data;
+      topRoomIds.value = data.map((r) => r.id);
+    }
   } catch (e) {
     error.value = e.message || "Ошибка";
   } finally {
     loading.value = false;
   }
+}
+
+onMounted(async () => {
+  await loadRooms();
+  const roomIdParam = route.query.roomId;
+  if (roomIdParam) {
+    const id = Number(roomIdParam);
+    const room = rooms.value.find((r) => Number(r.id) === id);
+    if (room) {
+      openModal(room);
+    }
+  }
+});
+
+function isTopRoom(id) {
+  return topRoomIds.value.includes(id);
 }
 
 onMounted(loadRooms);

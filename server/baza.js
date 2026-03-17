@@ -181,8 +181,41 @@ export function getBookingsByUserId(userId) {
   return { roomBookings, transportBookings };
 }
 
-export function createRoomBooking({ userId, roomId, title, startTime, endTime, attendees }) {
-  const b = { id: nextId("bookings"), userId, roomId, title, startTime: toDate(startTime).toISOString(), endTime: toDate(endTime).toISOString(), attendees, createdAt: new Date().toISOString() };
+export function getUserActivity(userId) {
+  const roomBookings = data.bookings.filter((b) => b.userId === userId);
+  const transportBookings = data.transportBookings.filter((b) => b.userId === userId);
+  const totalRoom = roomBookings.length;
+  const totalTransport = transportBookings.length;
+  const lastRoom = roomBookings.reduce((d, b) => (d > b.createdAt ? d : b.createdAt), null);
+  const lastTransport = transportBookings.reduce((d, b) => (d > b.createdAt ? d : b.createdAt), null);
+  const lastActivity = [lastRoom, lastTransport].filter(Boolean).sort().slice(-1)[0] || null;
+  return {
+    totalRoom,
+    totalTransport,
+    lastActivity,
+    roomBookings: roomBookings
+      .map((b) => ({ ...b, room: findRoomById(b.roomId) }))
+      .filter((b) => b.room)
+      .sort((a, b) => new Date(b.startTime) - new Date(a.startTime)),
+    transportBookings: transportBookings
+      .map((b) => ({ ...b, transport: findTransportById(b.transportId) }))
+      .filter((b) => b.transport)
+      .sort((a, b) => new Date(b.startTime) - new Date(a.startTime)),
+  };
+}
+
+export function createRoomBooking({ userId, roomId, title, startTime, endTime, attendees, withEquipment }) {
+  const b = {
+    id: nextId("bookings"),
+    userId,
+    roomId,
+    title,
+    startTime: toDate(startTime).toISOString(),
+    endTime: toDate(endTime).toISOString(),
+    attendees,
+    withEquipment: !!withEquipment,
+    createdAt: new Date().toISOString(),
+  };
   data.bookings.push(b);
   save();
   return b;
@@ -231,6 +264,18 @@ export function findOverlappingTransportBookings(transportId, start, end) {
   return data.transportBookings.filter((b) => b.transportId === transportId && new Date(b.startTime).getTime() < e && new Date(b.endTime).getTime() > s);
 }
 
+export function getTopRooms(limit = 3) {
+  const counts = new Map();
+  for (const b of data.bookings) {
+    counts.set(b.roomId, (counts.get(b.roomId) || 0) + 1);
+  }
+  const roomsWithCount = data.rooms
+    .map((r) => ({ ...r, bookingsCount: counts.get(r.id) || 0 }))
+    .filter((r) => r.bookingsCount > 0)
+    .sort((a, b) => b.bookingsCount - a.bookingsCount);
+  return roomsWithCount.slice(0, limit);
+}
+
 export function countAdmins() {
   return data.users.filter((u) => u.role === "ADMIN").length;
 }
@@ -240,14 +285,14 @@ export function initStore() {
 }
 
 const seedRooms = [
-  { name: 'LOFT "Авиатор"', location: "Москва, м. Сухаревская", capacity: 60, description: "LOFT «Авиатор» — многофункциональное пространство формата лофт. Подходит для презентаций, стратегических сессий и неформальных встреч до 60 гостей. В зале предусмотрена зона для докладчика и комфортная рассадка участников.", imageUrls: ["https://images.unsplash.com/photo-1504384308090-c894fdcc538d?w=1600&q=80"] },
-  { name: "Конференц-зал Skyline", location: "Москва-Сити, башня Империя", capacity: 120, description: "Конференц-зал Skyline — классический конференц-зал с рядной рассадкой, столом спикеров и проекционным оборудованием. Оптимален для конференций, лекций и презентаций до 120 человек.", imageUrls: ["https://images.unsplash.com/photo-1520607162513-77705c0f0d4a?w=1600&q=80"] },
-  { name: 'Бизнес-зал "Невский"', location: "Санкт-Петербург, Невский проспект", capacity: 40, description: "Бизнес-зал «Невский» — камерный зал для деловых встреч и обучающих мероприятий до 40 участников. Формат подходит для совещаний, тренингов и работы небольших команд.", imageUrls: ["https://images.unsplash.com/photo-1522202176988-66273c2fd55f?w=1600&q=80"] },
-  { name: "Workshop Hub", location: "Москва, творческий кластер", capacity: 30, description: "Workshop Hub — универсальное пространство для воркшопов и тренингов до 30 человек. В зале можно организовать как рядную, так и групповую рассадку для работы в командах.", imageUrls: ["https://images.unsplash.com/photo-1521737604893-d14cc237f11d?w=1600&q=80"] },
-  { name: "Event Hall Atrium", location: "Бизнес-центр Atrium, Москва", capacity: 200, description: "Event Hall Atrium — просторный зал для крупных мероприятий до 200 гостей. Подходит для конференций, презентаций и корпоративных событий с центральной сценой и большой аудиторией.", imageUrls: ["https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=1600&q=80"] },
-  { name: "Studio Stage", location: "Креативный квартал, Москва", capacity: 80, description: "Studio Stage — зал формата студии для презентаций и творческих мероприятий до 80 человек. Подойдёт для запусков продуктов, внутренних мероприятий и камерных показов.", imageUrls: ["https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?w=1600&q=80"] },
-  { name: "Press Center", location: "Конгресс-центр, Москва", capacity: 90, description: "Press Center — зал для пресс-конференций, публичных заявлений и брифингов до 90 человек. Есть зона для спикеров и площадка для размещения гостей и представителей СМИ.", imageUrls: ["https://images.unsplash.com/photo-1522199710521-72d69614c702?w=1600&q=80"] },
-  { name: "Boardroom Prime", location: "Бизнес-центр класса A, Москва-Сити", capacity: 20, description: "Boardroom Prime — переговорная для встреч топ-менеджмента и ключевых партнёрских переговоров. Рассчитана до 20 участников, удобна для длительных деловых сессий и подписания соглашений.", imageUrls: ["https://images.unsplash.com/photo-1520607162513-77705c0f0d4a?w=1600&q=80"] },
+  { name: 'LOFT "Авиатор"', location: "Москва, м. Сухаревская", capacity: 60, description: "LOFT «Авиатор» — многофункциональное пространство формата лофт. Подходит для презентаций, стратегических сессий и неформальных встреч до 60 гостей. В зале предусмотрена зона для докладчика и комфортная рассадка участников.", tags: ["Световое оборудование", "Фоновая музыка", "Проектор и экран"], imageUrls: ["https://images.unsplash.com/photo-1504384308090-c894fdcc538d?w=1600&q=80"] },
+  { name: "Конференц-зал Skyline", location: "Москва-Сити, башня Империя", capacity: 120, description: "Конференц-зал Skyline — классический конференц-зал с рядной рассадкой, столом спикеров и проекционным оборудованием. Оптимален для конференций, лекций и презентаций до 120 человек.", tags: ["Сцена и трибуна", "Профессиональный звук", "Проектор и экран"], imageUrls: ["https://images.unsplash.com/photo-1520607162513-77705c0f0d4a?w=1600&q=80"] },
+  { name: 'Бизнес-зал "Невский"', location: "Санкт-Петербург, Невский проспект", capacity: 40, description: "Бизнес-зал «Невский» — камерный зал для деловых встреч и обучающих мероприятий до 40 участников. Формат подходит для совещаний, тренингов и работы небольших команд.", tags: ["LCD-панель", "Видеоконференция", "Базовый звук"], imageUrls: ["https://images.unsplash.com/photo-1522202176988-66273c2fd55f?w=1600&q=80"] },
+  { name: "Workshop Hub", location: "Москва, творческий кластер", capacity: 30, description: "Workshop Hub — универсальное пространство для воркшопов и тренингов до 30 человек. В зале можно организовать как рядную, так и групповую рассадку для работы в командах.", tags: ["Флипчарты и маркеры", "Портативная акустика", "LED-панель"], imageUrls: ["https://images.unsplash.com/photo-1521737604893-d14cc237f11d?w=1600&q=80"] },
+  { name: "Event Hall Atrium", location: "Бизнес-центр Atrium, Москва", capacity: 200, description: "Event Hall Atrium — просторный зал для крупных мероприятий до 200 гостей. Подходит для конференций, презентаций и корпоративных событий с центральной сценой и большой аудиторией.", tags: ["Сцена и подиум", "Концертный звук", "Световое шоу"], imageUrls: ["https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=1600&q=80"] },
+  { name: "Studio Stage", location: "Креативный квартал, Москва", capacity: 80, description: "Studio Stage — зал формата студии для презентаций и творческих мероприятий до 80 человек. Подойдёт для запусков продуктов, внутренних мероприятий и камерных показов.", tags: ["Студийный свет", "Запись звука", "Проектор и экран"], imageUrls: ["https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?w=1600&q=80"] },
+  { name: "Press Center", location: "Конгресс-центр, Москва", capacity: 90, description: "Press Center — зал для пресс-конференций, публичных заявлений и брифингов до 90 человек. Есть зона для спикеров и площадка для размещения гостей и представителей СМИ.", tags: ["Пресс-стена", "Микрофоны", "Проектор и экран"], imageUrls: ["https://images.unsplash.com/photo-1522199710521-72d69614c702?w=1600&q=80"] },
+  { name: "Boardroom Prime", location: "Бизнес-центр класса A, Москва-Сити", capacity: 20, description: "Boardroom Prime — переговорная для встреч топ-менеджмента и ключевых партнёрских переговоров. Рассчитана до 20 участников, удобна для длительных деловых сессий и подписания соглашений.", tags: ["Видеоконференция", "LCD-панель", "Спикерфон"], imageUrls: ["https://images.unsplash.com/photo-1520607162513-77705c0f0d4a?w=1600&q=80"] },
 ];
 
 const seedTransport = [
@@ -258,6 +303,6 @@ const seedTransport = [
 ];
 
 export function seedIfEmpty() {
-  if (data.rooms.length === 0) seedRooms.forEach((r) => createRoom({ ...r, tags: [] }));
+  if (data.rooms.length === 0) seedRooms.forEach((r) => createRoom({ ...r, tags: r.tags || [] }));
   if (data.transport.length === 0) seedTransport.forEach((t) => createTransport(t));
 }

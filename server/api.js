@@ -119,7 +119,14 @@ api.delete("/transport/:id", requireAuth, requireAdmin, (req, res) => {
 });
 
 // ——— Бронирования ———
-const roomBookingSchema = z.object({ roomId: z.coerce.number().int().positive(), title: z.string().min(1), startTime: z.string().min(1), endTime: z.string().min(1), attendees: z.coerce.number().int().positive() });
+const roomBookingSchema = z.object({
+  roomId: z.coerce.number().int().positive(),
+  title: z.string().min(1),
+  startTime: z.string().min(1),
+  endTime: z.string().min(1),
+  attendees: z.coerce.number().int().positive(),
+  withEquipment: z.coerce.boolean().optional(),
+});
 const transportBookingSchema = z.object({ transportId: z.coerce.number().int().positive(), startTime: z.string().min(1), endTime: z.string().min(1), seatsBooked: z.coerce.number().int().positive() });
 
 api.get("/bookings/me", requireAuth, (req, res) => res.json(baza.getBookingsByUserId(req.user.userId)));
@@ -127,7 +134,7 @@ api.get("/bookings/me", requireAuth, (req, res) => res.json(baza.getBookingsByUs
 api.post("/bookings/rooms", requireAuth, (req, res) => {
   const parse = roomBookingSchema.safeParse(req.body);
   if (!parse.success) return res.status(400).json({ error: "Неверные данные" });
-  const { roomId, title, startTime, endTime, attendees } = parse.data;
+  const { roomId, title, startTime, endTime, attendees, withEquipment } = parse.data;
   const room = baza.findRoomById(roomId);
   if (!room) return res.status(404).json({ error: "Зал не найден" });
   if (attendees > room.capacity) return res.status(400).json({ error: "Превышена вместимость" });
@@ -135,7 +142,7 @@ api.post("/bookings/rooms", requireAuth, (req, res) => {
   const end = new Date(endTime);
   if (end <= start) return res.status(400).json({ error: "Время окончания должно быть позже начала" });
   if (baza.findOverlappingRoomBooking(roomId, start, end)) return res.status(409).json({ error: "Зал занят на это время" });
-  res.status(201).json(baza.createRoomBooking({ userId: req.user.userId, roomId, title, startTime: start, endTime: end, attendees }));
+  res.status(201).json(baza.createRoomBooking({ userId: req.user.userId, roomId, title, startTime: start, endTime: end, attendees, withEquipment: !!withEquipment }));
 });
 
 api.post("/bookings/transport", requireAuth, (req, res) => {
@@ -173,9 +180,26 @@ api.delete("/bookings/transport/:id", requireAuth, (req, res) => {
   res.status(204).end();
 });
 
+// ——— Топ позиций ———
+api.get("/stats/top-rooms", requireAuth, (req, res) => {
+  const top = baza.getTopRooms(3);
+  res.json(top);
+});
+
 // ——— Админ: пользователи ———
 api.get("/admin/users", requireAuth, requireAdmin, (req, res) => {
   res.json(baza.getAllUsers().map((u) => ({ id: u.id, email: u.email, fullName: u.fullName, role: u.role, createdAt: u.createdAt })));
+});
+api.get("/admin/users/:id/activity", requireAuth, requireAdmin, (req, res) => {
+  const id = Number(req.params.id);
+  if (!Number.isInteger(id)) return res.status(400).json({ error: "Неверный id" });
+  const user = baza.findUserById(id);
+  if (!user) return res.status(404).json({ error: "Пользователь не найден" });
+  const activity = baza.getUserActivity(id);
+  res.json({
+    user: { id: user.id, email: user.email, fullName: user.fullName, role: user.role, createdAt: user.createdAt },
+    ...activity,
+  });
 });
 api.patch("/admin/users/:id", requireAuth, requireAdmin, (req, res) => {
   const id = Number(req.params.id);

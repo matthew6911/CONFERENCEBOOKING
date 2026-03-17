@@ -24,6 +24,9 @@
           <p class="card-desc">
             {{ formatDate(b.startTime) }} – {{ formatDate(b.endTime) }}, участников: {{ b.attendees }}
           </p>
+          <p class="card-meta" v-if="b.withEquipment">
+            С тех. обеспечением (свет, звук, проектор)
+          </p>
           <p
             v-if="b.room?.pricePerHour != null"
             class="card-meta card-price"
@@ -45,6 +48,9 @@
           <p class="card-meta">{{ b.room?.name }}</p>
           <p class="card-desc">
             {{ formatDate(b.startTime) }} – {{ formatDate(b.endTime) }}, участников: {{ b.attendees }}
+          </p>
+          <p class="card-meta" v-if="b.withEquipment">
+            С тех. обеспечением (свет, звук, проектор)
           </p>
           <p
             v-if="b.room?.pricePerHour != null"
@@ -142,10 +148,24 @@ function calcHours(startStr, endStr) {
   return Math.max(1, Math.ceil(hours));
 }
 
+function getEquipmentExtraPerHour(room) {
+  if (!room || room.pricePerHour == null) return 0;
+  if (!room.tags || !room.tags.length) return 0;
+  return Math.round(Number(room.pricePerHour) * 0.3);
+}
+
+function getRoomHourlyRate(room, withEquipment = true) {
+  if (!room || room.pricePerHour == null) return 0;
+  const base = Number(room.pricePerHour || 0);
+  const extra = withEquipment ? getEquipmentExtraPerHour(room) : 0;
+  return base + extra;
+}
+
 function calcRoomBookingCost(b) {
   if (!b.room || b.room.pricePerHour == null) return 0;
   const hours = calcHours(b.startTime, b.endTime);
-  return hours * Number(b.room.pricePerHour || 0);
+  const rate = getRoomHourlyRate(b.room, !!b.withEquipment);
+  return hours * rate;
 }
 
 function calcTransportBookingCost(b) {

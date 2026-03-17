@@ -212,6 +212,10 @@ input, select, textarea {
   flex-wrap: wrap;
 }
 
+.card-room .btn-group {
+  margin-top: auto;
+}
+
 /* Формы */
 .form-group {
   margin-bottom: 1rem;
@@ -271,8 +275,15 @@ input, select, textarea {
   width: 100%;
   display: flex;
   align-items: center;
-  gap: 2rem;
+  gap: 1.5rem;
   flex-wrap: wrap;
+}
+
+.nav-links {
+  display: flex;
+  flex: 1;
+  justify-content: center;
+  gap: 1.75rem;
 }
 
 .nav-brand {
@@ -350,14 +361,16 @@ input, select, textarea {
 }
 
 .nav-link-admin {
-  background: var(--color-accent);
-  color: #fff !important;
-  padding: 0.35rem 0.75rem;
-  border-radius: 6px;
+  padding: 0.25rem 0.75rem;
+  border-radius: 999px;
+  border: 1px solid var(--color-accent);
+  color: var(--color-accent) !important;
+  font-size: 0.8rem;
 }
 
 .nav-link-admin:hover {
-  background: var(--color-accent-hover);
+  background: var(--color-accent);
+  color: #fff !important;
 }
 
 .nav .user {
@@ -367,6 +380,10 @@ input, select, textarea {
   display: flex;
   align-items: center;
   gap: 0.5rem;
+}
+
+.nav .user-name {
+  font-size: 0.85rem;
 }
 
 .nav .btn {
@@ -411,6 +428,28 @@ input, select, textarea {
 
 .main-light .card-title {
   color: var(--color-primary);
+}
+
+.site-footer {
+  border-top: 1px solid var(--color-border);
+  background: #ffffff;
+  padding: 0.75rem 1rem;
+  margin-top: 2rem;
+}
+
+.site-footer-inner {
+  max-width: 1100px;
+  margin: 0 auto;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.8rem;
+  color: var(--color-text-muted);
+}
+
+.site-footer-right {
+  text-align: right;
+  max-width: 60%;
 }
 
 .main-light .card-meta,
@@ -1043,6 +1082,37 @@ input, select, textarea {
   font-size: 0.875rem;
 }
 
+.admin-users-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  gap: 1rem;
+  align-items: flex-start;
+}
+
+.admin-users-table {
+  margin-bottom: 0;
+}
+
+.admin-user-selected {
+  background: #eff6ff;
+}
+
+.admin-user-activity .card + .card {
+  margin-top: 0.75rem;
+}
+
+.admin-activity-list {
+  list-style: none;
+  padding-left: 0;
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--color-text-muted);
+}
+
+.admin-activity-list li + li {
+  margin-top: 0.25rem;
+}
+
 .form-card {
   max-width: 500px;
   margin-top: 2rem;
@@ -1314,6 +1384,10 @@ input, select, textarea {
 
 .card-room {
   cursor: default;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  position: relative;
 }
 
 .card-tags {
@@ -1329,6 +1403,54 @@ input, select, textarea {
   background: var(--color-border);
   border-radius: 4px;
   color: var(--color-text-muted);
+}
+
+.top-badge-card {
+  position: absolute;
+  top: 0.6rem;
+  right: 0.6rem;
+  background: rgba(249, 115, 22, 0.96);
+  color: #fff;
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 0.2rem 0.6rem;
+  border-radius: 999px;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  box-shadow: 0 2px 4px rgba(249, 115, 22, 0.4);
+  z-index: 2;
+}
+
+.top-rooms-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  align-items: center;
+  margin-bottom: 1rem;
+}
+
+.top-rooms-strip-title {
+  font-weight: 600;
+  font-size: 0.9rem;
+  color: var(--color-primary);
+}
+
+.top-rooms-strip-item {
+  font-size: 0.85rem;
+  color: var(--color-text-muted);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.top-badge {
+  background: #f97316;
+  color: #fff;
+  font-size: 0.7rem;
+  font-weight: 600;
+  padding: 0.1rem 0.45rem;
+  border-radius: 999px;
+  text-transform: uppercase;
 }
 
 /* Модальное окно */
@@ -1406,6 +1528,23 @@ input, select, textarea {
 
 .modal-form {
   margin-top: 1rem;
+}
+
+.equipment-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  font-size: 0.9rem;
+}
+
+.equipment-toggle-label {
+  color: var(--color-text);
+}
+
+.equipment-toggle input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
 }
 
 .modal-sm {
@@ -1516,6 +1655,37 @@ input, select, textarea {
 
 .home-light .gallery-carousel {
   background: var(--color-bg);
+}
+
+.top-rooms-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 1rem;
+}
+
+.top-room-card {
+  background: rgba(255,255,255,0.9);
+  border-radius: var(--radius);
+  padding: 1rem 1.25rem;
+  border: 1px solid var(--color-border);
+  box-shadow: var(--shadow);
+}
+
+.top-room-title {
+  margin: 0 0 0.35rem;
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--color-primary);
+}
+
+.top-room-meta {
+  margin: 0 0 0.35rem;
+  font-size: 0.85rem;
+  color: var(--color-text-muted);
+}
+
+.top-room-btn {
+  margin-top: 0.5rem;
 }
 
 .home-light .gallery-placeholder {

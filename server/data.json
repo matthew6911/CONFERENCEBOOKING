@@ -18,11 +18,19 @@
     },
     {
       "id": 4,
-      "email": "caqwca12@mail.ru",
-      "passwordHash": "$2a$10$xNwc/el2KmF7Kq3pK45VDOh2IKbhhQgtsUsvPZDNCGwxzIXJ7s9Ze",
-      "fullName": "ычфсы",
-      "role": "ADMIN",
-      "createdAt": "2026-03-16T22:30:04.912Z"
+      "email": "vv11@mail.ru",
+      "passwordHash": "$2a$10$/ygPKL1oW4OcJKzuIxnAZuhLViBKGz.IbL3sarEfVdSGJA1yNmeiu",
+      "fullName": "хуй",
+      "role": "USER",
+      "createdAt": "2026-03-17T21:22:49.464Z"
+    },
+    {
+      "id": 5,
+      "email": "bb33@mail.ru",
+      "passwordHash": "$2a$10$DU4mIIVbOckjAYU3QlCqpe42eTMMMrF7othldj65gY360i0n39Cum",
+      "fullName": "вфрвофр вфыфв фвфвфв",
+      "role": "USER",
+      "createdAt": "2026-03-17T21:45:31.016Z"
     }
   ],
   "rooms": [
@@ -33,7 +41,11 @@
       "capacity": 60,
       "description": "LOFT «Авиатор» — многофункциональное пространство формата лофт. Подходит для презентаций, стратегических сессий и неформальных встреч до 60 гостей. В зале предусмотрена зона для докладчика и комфортная рассадка участников.",
       "pricePerHour": 12000,
-      "tags": [],
+      "tags": [
+        "Световое оборудование",
+        "Фоновая музыка",
+        "Проектор и экран"
+      ],
       "imageUrls": [
         "https://images.unsplash.com/photo-1504384308090-c894fdcc538d?w=1600&q=80"
       ],
@@ -46,7 +58,11 @@
       "capacity": 120,
       "description": "Конференц-зал Skyline — классический конференц-зал с рядной рассадкой, столом спикеров и проекционным оборудованием. Оптимален для конференций, лекций и презентаций до 120 человек.",
       "pricePerHour": 28000,
-      "tags": [],
+      "tags": [
+        "Сцена и трибуна",
+        "Профессиональный звук",
+        "Проектор и экран"
+      ],
       "imageUrls": [
         "https://images.unsplash.com/photo-1520607162513-77705c0f0d4a?w=1600&q=80"
       ],
@@ -59,7 +75,11 @@
       "capacity": 40,
       "description": "Бизнес-зал «Невский» — камерный зал для деловых встреч и обучающих мероприятий до 40 участников. Формат подходит для совещаний, тренингов и работы небольших команд.",
       "pricePerHour": 9000,
-      "tags": [],
+      "tags": [
+        "LCD-панель",
+        "Видеоконференция",
+        "Базовый звук"
+      ],
       "imageUrls": [
         "https://images.unsplash.com/photo-1522202176988-66273c2fd55f?w=1600&q=80"
       ],
@@ -72,7 +92,11 @@
       "capacity": 30,
       "description": "Workshop Hub — универсальное пространство для воркшопов и тренингов до 30 человек. В зале можно организовать как рядную, так и групповую рассадку для работы в командах.",
       "pricePerHour": 6500,
-      "tags": [],
+      "tags": [
+        "Флипчарты и маркеры",
+        "Портативная акустика",
+        "LED-панель"
+      ],
       "imageUrls": [
         "https://images.unsplash.com/photo-1521737604893-d14cc237f11d?w=1600&q=80"
       ],
@@ -85,7 +109,11 @@
       "capacity": 200,
       "description": "Event Hall Atrium — просторный зал для крупных мероприятий до 200 гостей. Подходит для конференций, презентаций и корпоративных событий с центральной сценой и большой аудиторией.",
       "pricePerHour": 55000,
-      "tags": [],
+      "tags": [
+        "Сцена и подиум",
+        "Концертный звук",
+        "Световое шоу"
+      ],
       "imageUrls": [
         "https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=1600&q=80"
       ],
@@ -98,7 +126,11 @@
       "capacity": 80,
       "description": "Studio Stage — зал формата студии для презентаций и творческих мероприятий до 80 человек. Подойдёт для запусков продуктов, внутренних мероприятий и камерных показов.",
       "pricePerHour": 18000,
-      "tags": [],
+      "tags": [
+        "Студийный свет",
+        "Запись звука",
+        "Проектор и экран"
+      ],
       "imageUrls": [
         "https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?w=1600&q=80"
       ],
@@ -111,7 +143,11 @@
       "capacity": 90,
       "description": "Press Center — зал для пресс-конференций, публичных заявлений и брифингов до 90 человек. Есть зона для спикеров и площадка для размещения гостей и представителей СМИ.",
       "pricePerHour": 22000,
-      "tags": [],
+      "tags": [
+        "Пресс-стена",
+        "Микрофоны",
+        "Проектор и экран"
+      ],
       "imageUrls": [
         "https://images.unsplash.com/photo-1522199710521-72d69614c702?w=1600&q=80"
       ],
@@ -124,7 +160,11 @@
       "capacity": 20,
       "description": "Boardroom Prime — переговорная для встреч топ-менеджмента и ключевых партнёрских переговоров. Рассчитана до 20 участников, удобна для длительных деловых сессий и подписания соглашений.",
       "pricePerHour": 15000,
-      "tags": [],
+      "tags": [
+        "Видеоконференция",
+        "LCD-панель",
+        "Спикерфон"
+      ],
       "imageUrls": [
         "https://images.unsplash.com/photo-1520607162513-77705c0f0d4a?w=1600&q=80"
       ],
@@ -183,7 +223,70 @@
       "endTime": "2026-03-28T23:02:00.000Z",
       "attendees": 11,
       "createdAt": "2026-03-16T23:02:23.777Z"
+    },
+    {
+      "id": 2,
+      "userId": 3,
+      "roomId": 3,
+      "title": "нпмг",
+      "startTime": "2026-03-18T20:19:00.000Z",
+      "endTime": "2026-03-20T20:19:00.000Z",
+      "attendees": 10,
+      "withEquipment": true,
+      "createdAt": "2026-03-17T20:19:37.357Z"
+    },
+    {
+      "id": 3,
+      "userId": 3,
+      "roomId": 2,
+      "title": "епнс",
+      "startTime": "2026-03-20T20:19:00.000Z",
+      "endTime": "2026-03-21T20:19:00.000Z",
+      "attendees": 10,
+      "withEquipment": true,
+      "createdAt": "2026-03-17T20:19:53.640Z"
+    },
+    {
+      "id": 4,
+      "userId": 6,
+      "roomId": 5,
+      "title": "фЯ",
+      "startTime": "2026-03-18T21:11:00.000Z",
+      "endTime": "2026-03-19T21:12:00.000Z",
+      "attendees": 10,
+      "withEquipment": true,
+      "createdAt": "2026-03-17T21:12:04.957Z"
+    },
+    {
+      "id": 5,
+      "userId": 4,
+      "roomId": 1,
+      "title": "97",
+      "startTime": "2026-03-19T21:25:00.000Z",
+      "endTime": "2026-03-20T21:25:00.000Z",
+      "attendees": 10,
+      "withEquipment": true,
+      "createdAt": "2026-03-17T21:25:29.648Z"
     }
   ],
-  "transportBookings": []
+  "transportBookings": [
+    {
+      "id": 1,
+      "userId": 3,
+      "transportId": 4,
+      "startTime": "2026-03-18T20:19:00.000Z",
+      "endTime": "2026-03-20T20:20:00.000Z",
+      "seatsBooked": 2,
+      "createdAt": "2026-03-17T20:20:03.937Z"
+    },
+    {
+      "id": 2,
+      "userId": 4,
+      "transportId": 4,
+      "startTime": "2026-03-20T21:25:00.000Z",
+      "endTime": "2026-03-21T21:25:00.000Z",
+      "seatsBooked": 2,
+      "createdAt": "2026-03-17T21:25:42.478Z"
+    }
+  ]
 }

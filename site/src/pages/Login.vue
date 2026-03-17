@@ -11,6 +11,10 @@
           <label>Пароль</label>
           <input v-model="password" type="password" required />
         </div>
+        <div class="form-group">
+          <label>Капча: {{ captchaQuestion }}</label>
+          <input v-model="captchaAnswer" type="number" required />
+        </div>
         <p class="error" v-if="error">{{ error }}</p>
         <button type="submit" class="btn" :disabled="loading">Войти</button>
       </form>
@@ -20,7 +24,7 @@
 </template>
 
 <script setup>
-import { ref } from "vue";
+import { ref, onMounted } from "vue";
 import { useRouter } from "vue-router";
 import { apiJson, setTokens } from "../api";
 
@@ -29,9 +33,29 @@ const email = ref("");
 const password = ref("");
 const error = ref("");
 const loading = ref(false);
+const captchaQuestion = ref("");
+const captchaExpected = ref(0);
+const captchaAnswer = ref("");
+
+function generateCaptcha() {
+  const a = Math.floor(Math.random() * 9) + 1;
+  const b = Math.floor(Math.random() * 9) + 1;
+  captchaExpected.value = a + b;
+  captchaQuestion.value = `${a} + ${b} = ?`;
+  captchaAnswer.value = "";
+}
+
+onMounted(() => {
+  generateCaptcha();
+});
 
 async function submit() {
   error.value = "";
+  if (Number(captchaAnswer.value) !== captchaExpected.value) {
+    error.value = "Неверная капча. Попробуйте ещё раз.";
+    generateCaptcha();
+    return;
+  }
   loading.value = true;
   try {
     const data = await apiJson("/auth/login", {
