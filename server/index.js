@@ -10,9 +10,23 @@ baza.seedIfEmpty();
 
 const app = express();
 const PORT = process.env.PORT || 4000;
-const origins = [process.env.FRONTEND_URL || "http://localhost:5174", "http://localhost:5173", "http://127.0.0.1:5174", "http://127.0.0.1:5173"];
+const allowedOrigins = new Set([
+  process.env.FRONTEND_URL || "http://localhost:5174",
+  "http://localhost:5173",
+  "http://localhost:5174",
+  "http://localhost:5175",
+  "http://127.0.0.1:5173",
+  "http://127.0.0.1:5174",
+  "http://127.0.0.1:5175",
+]);
+function isLocalViteOrigin(origin) {
+  return /^https?:\/\/(localhost|127\.0\.0\.1):\d+$/.test(origin || "");
+}
 
-app.use(cors({ origin: (origin, cb) => cb(null, !origin || origins.includes(origin)), credentials: true }));
+app.use(cors({
+  origin: (origin, cb) => cb(null, !origin || allowedOrigins.has(origin) || isLocalViteOrigin(origin)),
+  credentials: true,
+}));
 app.use(express.json());
 
 app.get("/api/health", (req, res) => res.json({ status: "ok" }));

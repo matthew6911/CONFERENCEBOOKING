@@ -4,3 +4,6 @@ site/node_modules/
 site/dist/
 .env
 *.log
+_rep_unpack/
+.kursovaya-bron-body-temp.docx
+server/data.json

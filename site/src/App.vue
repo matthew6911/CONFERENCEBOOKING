@@ -25,7 +25,7 @@
       <div class="site-footer-inner">
         <span class="site-footer-left">© 2026 CONFERENCEBOOKING</span>
         <span class="site-footer-right">
-          Курсовой проект · Кузьмин М. А.
+          Внутренний сервис бронирования залов и транспорта
         </span>
       </div>
     </footer>

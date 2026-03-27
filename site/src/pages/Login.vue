@@ -1,7 +1,7 @@
 <template>
   <div class="auth-page">
     <div class="auth-card">
-      <h1>Вход</h1>
+      <h1 class="auth-title-neon">CONFERENCE BOOKING</h1>
       <form @submit.prevent="submit">
         <div class="form-group">
           <label>Email</label>

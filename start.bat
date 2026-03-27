@@ -1,20 +1,18 @@
 @echo off
-chcp 65001 >nul
 cd /d "%~dp0"
-
-echo [Bron] Установка зависимостей...
-call npm run install:all
-if errorlevel 1 (
-  echo [Bron] Ошибка установки. Проверьте, что установлен Node.js: https://nodejs.org
-  pause
-  exit /b 1
-)
-
-echo.
-echo [Bron] Запуск сервера и сайта...
-echo   Сервер:  http://localhost:4000
-echo   Сайт:    http://localhost:5174
-echo.
-call npm run dev
-
+echo Closing old processes on ports 4000, 5174, 5175...
+call :kill_port 4000
+call :kill_port 5174
+call :kill_port 5175
+echo Starting CONFERENCE BOOKING...
+npm start
 pause
+goto :eof
+
+:kill_port
+set "PORT=%~1"
+for /f "tokens=5" %%a in ('netstat -ano ^| findstr /r /c:":%PORT% .*LISTENING"') do (
+  echo Port %PORT% is busy. Stopping PID %%a...
+  taskkill /PID %%a /T /F >nul 2>&1
+)
+exit /b
